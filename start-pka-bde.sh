@@ -5,7 +5,7 @@ command -v python3 >/dev/null || { echo 'python3 is required in Ubuntu.' >&2; ex
 python3 -B - <<'PY_LESSON'
 import hashlib,io,urllib.request,zipfile
 from pathlib import Path
-url='https://github.com/Skylark51/dft-tutorial-tddft-nto-wsl/releases/download/pka-bde/pKa_BDE_%EC%8B%A4%EC%8A%B5.zip'
+url='https://github.com/Skylark51/dft-tutorial-tddft-nto-wsl/releases/download/pka-bde/pKa_BDE_.zip'
 data=urllib.request.urlopen(url,timeout=60).read()
 assert hashlib.sha256(data).hexdigest()=='5472f8f63e8a5328c9632d1ce436c32729acd92f274ad47187d6f125ea0bd780', 'Lesson ZIP checksum mismatch'
 with zipfile.ZipFile(io.BytesIO(data)) as archive:
