@@ -2,7 +2,7 @@
 setlocal
 echo pKa / BDE tutorial - Ubuntu WSL
 set "LESSON_DIR=%CD%"
-set /p "LESSON_DIR=Existing lesson folder [%CD%]: "
+if not "%~1"=="" set "LESSON_DIR=%~1"
 if not exist "%LESSON_DIR%\." exit /b 2
 where wsl.exe >nul 2>nul || (echo Install Ubuntu WSL first: wsl --install -d Ubuntu & exit /b 2)
 curl.exe -fL --retry 2 https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/main/start-pka-bde.sh -o "%LESSON_DIR%\start-pka-bde.sh"
