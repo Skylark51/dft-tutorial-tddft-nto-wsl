@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 command -v python3 >/dev/null || { echo 'Ubuntu python3 is required.' >&2; exit 2; }
+if python3 -B -c 'import hashlib;from pathlib import Path;assert hashlib.sha256(Path("g16").read_bytes()).hexdigest()=="ab4cf03d9fbb8d270f59b55041940367d2ccb7fe260c716dd1637a8c281cafe9";import json;m=json.loads(Path("pka-bde-reference.json").read_text());assert "hydrogen-opt-freq-bb" in m["jobs"]' 2>/dev/null; then
+    exec bash ./start.sh
+fi
 python3 -B - <<'PY_LESSON'
 import hashlib,io,json,os,urllib.request,zipfile
 from pathlib import Path
@@ -38,4 +41,47 @@ with zipfile.ZipFile(io.BytesIO(data)) as archive:
             with target.open('xb') as stream:stream.write(incoming)
 print('Verified lesson files in:',Path.cwd())
 PY_LESSON
+python3 -B - <<'PY_HYDROGEN_NAMES'
+import json,hashlib
+from pathlib import Path
+names={'hydrogen-svp':'hydrogen-opt-freq','hydrogen-tzvpp':'hydrogen-opt-freq-bb'}
+def rename_text(t):
+    for old,new in names.items(): t=t.replace(old,new)
+    return t
+p=Path('pka-bde-reference.json')
+m=json.loads(p.read_text(encoding='utf-8'))
+moves=[]
+for old,new in names.items():
+    for ext in ('inp','out','chk'):
+        source=Path(old+'.'+ext);target=Path(new+'.'+ext)
+        if source.exists():
+            if source.is_symlink() or target.exists() or target.is_symlink():
+                raise SystemExit('Filename conflict; files preserved: '+str(target))
+            moves.append((source,target,ext))
+for source,target,ext in moves:
+    source.rename(target)
+    if ext=='inp': target.write_text(rename_text(target.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    if ext=='chk':
+        try:
+            marker=json.loads(target.read_text(encoding='utf-8'))
+        except (ValueError,UnicodeError): continue
+        if marker.get('marker')=='DFT pKa BDE educational checkpoint v1':
+            marker['job']=names.get(marker['job'],marker['job'])
+            target.write_text(json.dumps(marker,sort_keys=True),encoding='utf-8')
+for old,new in names.items():
+    if old in m['jobs']:
+        item=m['jobs'].pop(old);item['input']=rename_text(item['input']);m['jobs'][new]=item
+p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+for name in ('g16','실습안내.md'):
+    p=Path(name);t=rename_text(p.read_text(encoding='utf-8'))
+    if name=='g16':
+        t=t.replace("model = 'ub3lyp/def2svp' if job.endswith('-svp') else 'ub3lyp/def2tzvpp'","model = 'ub3lyp/def2svp' if job == 'hydrogen-opt-freq' else 'ub3lyp/def2tzvpp'")
+    p.write_text(t,encoding='utf-8',newline='\n')
+p=Path('SHA256SUMS.txt');lines=[]
+for line in p.read_text(encoding='utf-8').splitlines():
+    _,name=line.split('  ',1);name=rename_text(name)
+    lines.append(hashlib.sha256(Path(name).read_bytes()).hexdigest()+'  '+name)
+p.write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+print('Hydrogen inputs: hydrogen-opt-freq.inp / hydrogen-opt-freq-bb.inp')
+PY_HYDROGEN_NAMES
 exec bash ./start.sh
