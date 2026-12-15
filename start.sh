@@ -22,15 +22,13 @@ set -o noclobber
 unset TMOUT PROMPT_COMMAND
 PS1='[pKa-BDE \W]\$ '
 shopt -s checkwinsize
-run() { python3 -B "$DFT_PKA_SOURCE/g16" --pka-run "$@"; }
 raw() { python3 -B "$DFT_PKA_SOURCE/g16" --pka-bde raw "$@"; }
 direct() { python3 -B "$DFT_PKA_SOURCE/g16" --pka-bde direct "$@"; }
 relative() { python3 -B "$DFT_PKA_SOURCE/g16" --pka-bde relative "$@"; }
 bde() { python3 -B "$DFT_PKA_SOURCE/g16" --pka-bde bde "$@"; }
-input.sh() { bash "$DFT_PKA_SOURCE/input.sh" "$@"; }
 g16() { python3 -B "$DFT_PKA_SOURCE/g16" "$@"; }
-export -f run raw direct relative bde input.sh g16
-printf '%s\n' 'pKa / BDE 실습 환경' "실습 경로: $PWD" '입력 준비: input.sh phenol.xyz' '실행: g16 < phenol-opt.inp > phenol-opt.out (약 3.5초 후 원본 output 저장)' '원자료: raw phenol-opt-freq.out' '오류 후에도 프롬프트를 유지합니다. 종료: exit'
+export -f raw direct relative bde g16
+printf '%s\n' 'pKa / BDE 실습 환경' "실습 경로: $PWD" '입력 작성: vi phenol-opt.inp (i → 직접 입력 → Esc → :wq)' '실행: g16 < phenol-opt.inp > phenol-opt.out (약 3.5초 후 원본 output 저장)' '원자료: raw phenol-opt-freq.out' '오류 후에도 프롬프트를 유지합니다. 종료: exit'
 PKA_RC
     ) -i
 }

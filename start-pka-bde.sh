@@ -4,14 +4,14 @@ command -v python3 >/dev/null || { echo 'Ubuntu python3 is required.' >&2; exit 
 python3 -B - <<'PY_LESSON'
 import hashlib,io,json,os,urllib.request,zipfile
 from pathlib import Path
-url='https://github.com/Skylark51/dft-tutorial-tddft-nto-wsl/releases/download/pka-bde/pka-bde-redirection.zip'
+url='https://github.com/Skylark51/dft-tutorial-tddft-nto-wsl/releases/download/pka-bde/pka-bde-manual-input.zip'
 data=urllib.request.urlopen(url,timeout=60).read()
-if hashlib.sha256(data).hexdigest()!='6637dc38eaf9cd47cca8638210df31f610eddf208a57f013e332853e59c01d29':raise SystemExit('Lesson ZIP checksum mismatch')
-known=json.loads('{"start.sh":["3790ce3fe6f30dfd2d366b9c67e242bf64bd42acfd12f056452940201eb44873","4a0896dba6ecb7a2828b69662d1c994d47f90e59e42340804b2b50a4c5a92df9"],"start.cmd":["3b863b209f591b76c4d471c730e65ada03db0860dafa1698b0f61b9680292199","a18331d60f92e78d60281199757096fa3a52b28d46f9ed514eabbca64f841254"],"SHA256SUMS.txt":["16bfef822c372cbd0a7ceb3d408849173da82c035fcce89fc847027422a7c0f8","489371a6b6f608b5d9f42464daf8fc7438d34f1631e3194eea84a49a1c3ceab5"]}')
+if hashlib.sha256(data).hexdigest()!='c4520221f7964252f50dcec8b8b13fec604b3106d242382d03aefcc55212fcde':raise SystemExit('Lesson ZIP checksum mismatch')
+known=json.loads('{"start.sh":["3790ce3fe6f30dfd2d366b9c67e242bf64bd42acfd12f056452940201eb44873","4a0896dba6ecb7a2828b69662d1c994d47f90e59e42340804b2b50a4c5a92df9","c2fa506c1fc5ed242bc4418f342cd7ac8f5d862f52d02109a51619c9e3ba40ea"],"start.cmd":["3b863b209f591b76c4d471c730e65ada03db0860dafa1698b0f61b9680292199","a18331d60f92e78d60281199757096fa3a52b28d46f9ed514eabbca64f841254"],"SHA256SUMS.txt":["16bfef822c372cbd0a7ceb3d408849173da82c035fcce89fc847027422a7c0f8","489371a6b6f608b5d9f42464daf8fc7438d34f1631e3194eea84a49a1c3ceab5","37a46a49e4fb68fe7bb58161f66f388f1d611f49ed255759091dd2e7758f40a7"]}')
 runtime={'g16','input.sh','start.sh','start.cmd','pka-bde-reference.json','SHA256SUMS.txt'}
 with zipfile.ZipFile(io.BytesIO(data)) as archive:
     entries=archive.infolist()
-    if len(entries)!=34:raise SystemExit('Unexpected lesson file count')
+    if len(entries)!=13:raise SystemExit('Unexpected lesson file count')
     replacements=[]
     for entry in entries:
         name=entry.filename
