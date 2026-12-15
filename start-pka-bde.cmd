@@ -1,11 +1,19 @@
 @echo off
 setlocal
 echo pKa / BDE tutorial - Ubuntu WSL
+where wsl.exe >nul 2>nul
+if errorlevel 1 (echo Install Ubuntu WSL first: wsl --install -d Ubuntu & exit /b 2)
+wsl.exe -d Ubuntu --exec true >nul 2>nul
+if errorlevel 1 (echo Ubuntu WSL could not start. & pause & exit /b 2)
 set "LESSON_DIR=%CD%"
-if not "%~1"=="" set "LESSON_DIR=%~1"
-if not exist "%LESSON_DIR%\." exit /b 2
-where wsl.exe >nul 2>nul || (echo Install Ubuntu WSL first: wsl --install -d Ubuntu & exit /b 2)
-curl.exe -fL --retry 2 https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/b7eda1a42d5bdf5f36593bcc16e2cc67dbb2127a/start-pka-bde.sh -o "%LESSON_DIR%\start-pka-bde.sh"
-if errorlevel 1 exit /b 1
-wsl.exe -d Ubuntu --cd "%LESSON_DIR%" --exec bash ./start-pka-bde.sh
-exit /b %errorlevel%
+if not "%~1"=="" (
+    set "LESSON_DIR=%~1"
+) else (
+    echo Enter an existing lesson folder, or press Enter for the current folder.
+    set /p "LESSON_DIR=Lesson folder [%CD%]: "
+)
+if not exist "%LESSON_DIR%\." (echo Existing folder required: "%LESSON_DIR%" & pause & exit /b 2)
+wsl.exe -d Ubuntu --cd "%LESSON_DIR%" --exec bash -c "set -euo pipefail; command -v curl >/dev/null || { echo 'Ubuntu curl is required.' >&2; exit 2; }; curl -fsSL --retry 3 https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/565a63067d3e9fe92c981c7d8c5238b6f53b7c2e/start-pka-bde.sh | bash"
+set "LESSON_STATUS=%errorlevel%"
+if not "%LESSON_STATUS%"=="0" (echo Lesson stopped with error %LESSON_STATUS%. & pause)
+exit /b %LESSON_STATUS%
