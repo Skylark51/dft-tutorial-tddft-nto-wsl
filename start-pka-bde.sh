@@ -6,7 +6,7 @@ import hashlib,io,json,os,urllib.request,zipfile
 from pathlib import Path
 url='https://github.com/Skylark51/dft-tutorial-tddft-nto-wsl/releases/download/pka-bde/pKa_BDE_%EC%8B%A4%EC%8A%B5.zip'
 data=urllib.request.urlopen(url,timeout=60).read()
-if hashlib.sha256(data).hexdigest()!='1d2c4e0d01a53e2191ac18e4b74639ef496472e2a63d1d0dbbd8e836e4852302':raise SystemExit('Lesson ZIP checksum mismatch')
+if hashlib.sha256(data).hexdigest()!='f3a995eb10639284df3b77077be2904e16eec54f2da0438336a72555ce00691e':raise SystemExit('Lesson ZIP checksum mismatch')
 known=json.loads('{"start.sh":["3790ce3fe6f30dfd2d366b9c67e242bf64bd42acfd12f056452940201eb44873","4a0896dba6ecb7a2828b69662d1c994d47f90e59e42340804b2b50a4c5a92df9","c2fa506c1fc5ed242bc4418f342cd7ac8f5d862f52d02109a51619c9e3ba40ea","b415da8b132dec0627d0e9343061b46673c2c769dfdcdbbb67e0d1d2d150b62c"],"start.cmd":["3b863b209f591b76c4d471c730e65ada03db0860dafa1698b0f61b9680292199","a18331d60f92e78d60281199757096fa3a52b28d46f9ed514eabbca64f841254"],"SHA256SUMS.txt":["16bfef822c372cbd0a7ceb3d408849173da82c035fcce89fc847027422a7c0f8","489371a6b6f608b5d9f42464daf8fc7438d34f1631e3194eea84a49a1c3ceab5","37a46a49e4fb68fe7bb58161f66f388f1d611f49ed255759091dd2e7758f40a7","b7033ba304245ba7ba0e9e11b82f8abffe2770afda956acfe72f23c1ca849613"],"\uc2e4\uc2b5\uc548\ub0b4.md":["2663dfe6830ed874af103516024d0616fdac28e8f9b0b0e4564c0790b2276e51","b602fa1bad3d08aeed4fc8bf04e78dde7a5e5a62efb4edf441c081674efbc1f1","627cbc79e7f88e29ff1e30260106d87dc0b644c06360741ff5e7d53b54fdfa16"]}')
 runtime={'g16','input.sh','start.sh','start.cmd','pka-bde-reference.json','SHA256SUMS.txt','실습안내.md'}
 with zipfile.ZipFile(io.BytesIO(data)) as archive:
