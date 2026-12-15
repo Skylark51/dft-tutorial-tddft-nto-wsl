@@ -5,7 +5,7 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 [Console]::OutputEncoding = $utf8
 $OutputEncoding = $utf8
 $workingFolder = (Get-Location).ProviderPath
-$bootstrap = 'https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/3a0e6f238c8c1de626bce53f009a99e178d81467/start-pka-bde.sh'
+$bootstrap = 'https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/c29b1c0f9b4147fc8da73af23a886e4f9a0c28c0/start-pka-bde.sh'
 
 & wsl.exe -d Ubuntu --exec true
 if ($LASTEXITCODE -ne 0) { throw 'Ubuntu WSL을 시작할 수 없습니다.' }
@@ -70,6 +70,8 @@ if ($installed) {
         $hashLines[1].StartsWith('f05cef5c477ace525704c69cb68ec2d9b4fb679f55de443aa7a24af0da839076 ')
 }
 if ($installed) {
+    & wsl.exe -d Ubuntu --cd $selected --exec python3 -B -c "import base64;exec(base64.b64decode('aW1wb3J0IGpzb24scmUKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCm09anNvbi5sb2FkcyhQYXRoKCdwa2EtYmRlLXJlZmVyZW5jZS5qc29uJykucmVhZF90ZXh0KGVuY29kaW5nPSd1dGY4JykpCmFzc2VydCBsZW4obVsnam9icyddKT09MjAKY3JlYXRlZD0wCmZvciBqb2IsaW5mbyBpbiBtWydqb2JzJ10uaXRlbXMoKToKIGFzc2VydCByZS5mdWxsbWF0Y2gocidbQS1aYS16MC05LV0rJyxqb2IpLGpvYgogcD1QYXRoKGpvYisnLmlucCcpCiBpZiBwLmV4aXN0cygpIG9yIHAuaXNfc3ltbGluaygpOmNvbnRpbnVlCiB3aXRoIHAub3BlbigneCcsZW5jb2Rpbmc9J3V0ZjgnLG5ld2xpbmU9J1xuJykgYXMgZjpmLndyaXRlKGluZm9bJ2lucHV0J10pCiBjcmVhdGVkKz0xCnByaW50KCdQcmVwYXJlZCBpbnB1dHM6IDIwOyBtaXNzaW5nIGlucHV0cyBhZGRlZDonLGNyZWF0ZWQpCg=='))"
+    if ($LASTEXITCODE -ne 0) { throw '누락된 input 파일을 준비하지 못했습니다.' }
     & wsl.exe -d Ubuntu --cd $selected --exec bash ./start.sh
 } else {
     & wsl.exe -d Ubuntu --cd $selected --exec bash -c "set -euo pipefail; curl -fsSL --retry 3 $bootstrap | bash"
