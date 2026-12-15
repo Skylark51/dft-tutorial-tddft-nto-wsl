@@ -1,26 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-command -v python3 >/dev/null || { echo 'python3 is required in Ubuntu.' >&2; exit 2; }
+command -v python3 >/dev/null || { echo 'Ubuntu python3 is required.' >&2; exit 2; }
 python3 -B - <<'PY_LESSON'
-import hashlib,io,urllib.request,zipfile
+import hashlib,io,json,os,urllib.request,zipfile
 from pathlib import Path
-url='https://github.com/Skylark51/dft-tutorial-tddft-nto-wsl/releases/download/pka-bde/pKa_BDE_.zip'
+url='https://github.com/Skylark51/dft-tutorial-tddft-nto-wsl/releases/download/pka-bde/pKa_BDE_%EC%8B%A4%EC%8A%B5.zip'
 data=urllib.request.urlopen(url,timeout=60).read()
-assert hashlib.sha256(data).hexdigest()=='5472f8f63e8a5328c9632d1ce436c32729acd92f274ad47187d6f125ea0bd780', 'Lesson ZIP checksum mismatch'
+if hashlib.sha256(data).hexdigest()!='1d2c4e0d01a53e2191ac18e4b74639ef496472e2a63d1d0dbbd8e836e4852302':raise SystemExit('Lesson ZIP checksum mismatch')
+known=json.loads('{"start.sh":["3790ce3fe6f30dfd2d366b9c67e242bf64bd42acfd12f056452940201eb44873","4a0896dba6ecb7a2828b69662d1c994d47f90e59e42340804b2b50a4c5a92df9","c2fa506c1fc5ed242bc4418f342cd7ac8f5d862f52d02109a51619c9e3ba40ea","b415da8b132dec0627d0e9343061b46673c2c769dfdcdbbb67e0d1d2d150b62c"],"start.cmd":["3b863b209f591b76c4d471c730e65ada03db0860dafa1698b0f61b9680292199","a18331d60f92e78d60281199757096fa3a52b28d46f9ed514eabbca64f841254"],"SHA256SUMS.txt":["16bfef822c372cbd0a7ceb3d408849173da82c035fcce89fc847027422a7c0f8","489371a6b6f608b5d9f42464daf8fc7438d34f1631e3194eea84a49a1c3ceab5","37a46a49e4fb68fe7bb58161f66f388f1d611f49ed255759091dd2e7758f40a7","b7033ba304245ba7ba0e9e11b82f8abffe2770afda956acfe72f23c1ca849613"],"\uc2e4\uc2b5\uc548\ub0b4.md":["2663dfe6830ed874af103516024d0616fdac28e8f9b0b0e4564c0790b2276e51","b602fa1bad3d08aeed4fc8bf04e78dde7a5e5a62efb4edf441c081674efbc1f1","627cbc79e7f88e29ff1e30260106d87dc0b644c06360741ff5e7d53b54fdfa16"]}')
+runtime={'g16','input.sh','start.sh','start.cmd','pka-bde-reference.json','SHA256SUMS.txt','실습안내.md'}
 with zipfile.ZipFile(io.BytesIO(data)) as archive:
     entries=archive.infolist()
+    if len(entries)!=33:raise SystemExit('Unexpected lesson file count')
+    replacements=[]
     for entry in entries:
         name=entry.filename
         if entry.is_dir() or '/' in name or '\\' in name or name in ('.','..'):
             raise SystemExit('Non-flat ZIP entry: '+name)
         target=Path(name)
-        if target.is_symlink() or (target.exists() and (not target.is_file() or target.read_bytes()!=archive.read(entry))):
-            raise SystemExit('Existing file differs; choose another existing lesson folder: '+name)
-    for entry in entries:
-        target=Path(entry.filename)
-        if not target.exists():
-            with target.open('xb') as stream: stream.write(archive.read(entry))
+        incoming=archive.read(entry)
+        if target.is_symlink() or (target.exists() and not target.is_file()):
+            raise SystemExit('Existing path is not a regular lesson file: '+name)
+        if not target.exists():replacements.append((target,incoming,False));continue
+        current=target.read_bytes()
+        if current==incoming:continue
+        if name in runtime:
+            if hashlib.sha256(current).hexdigest() not in known.get(name,[]):
+                raise SystemExit('Existing runtime differs; original preserved: '+name)
+            replacements.append((target,incoming,True))
+        else:
+            print('Preserved existing student file:',name)
+    # Check every conflict before writing. Existing student inputs and outputs
+    # are never replaced; only recognized old launchers/checksums are upgraded.
+    for target,incoming,upgrade in replacements:
+        if upgrade:target.write_bytes(incoming)
+        else:
+            with target.open('xb') as stream:stream.write(incoming)
 print('Verified lesson files in:',Path.cwd())
 PY_LESSON
 exec bash ./start.sh
