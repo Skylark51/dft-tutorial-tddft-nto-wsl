@@ -13,7 +13,7 @@ if not "%~1"=="" (
     set /p "LESSON_DIR=Lesson folder [%CD%]: "
 )
 if not exist "%LESSON_DIR%\." (echo Existing folder required: "%LESSON_DIR%" & pause & exit /b 2)
-wsl.exe -d Ubuntu --cd "%LESSON_DIR%" --exec bash -c "set -euo pipefail; command -v curl >/dev/null || { echo 'Ubuntu curl is required.' >&2; exit 2; }; curl -fsSL --retry 3 https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/565a63067d3e9fe92c981c7d8c5238b6f53b7c2e/start-pka-bde.sh | bash"
+wsl.exe -d Ubuntu --cd "%LESSON_DIR%" --exec bash -c "set -euo pipefail; command -v curl >/dev/null || { echo 'Ubuntu curl is required.' >&2; exit 2; }; curl -fsSL --retry 3 https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/a7c20e2db1e9758dcc8bee8da3dad50741594282/start-pka-bde.sh | bash"
 set "LESSON_STATUS=%errorlevel%"
 if not "%LESSON_STATUS%"=="0" (echo Lesson stopped with error %LESSON_STATUS%. & pause)
 exit /b %LESSON_STATUS%
