@@ -61,7 +61,19 @@ if ($ResolveOnly) {
     [pscustomobject]@{folder=$selected; exists=$true} | ConvertTo-Json -Compress
     exit 0
 }
-& wsl.exe -d Ubuntu --cd $selected --exec bash -c "set -euo pipefail; curl -fsSL --retry 3 $bootstrap | bash"
+& wsl.exe -d Ubuntu --cd $selected --exec bash -c 'test -f ./g16 && test -f ./pka-bde-reference.json && test -f ./start.sh'
+$installed = $LASTEXITCODE -eq 0
+if ($installed) {
+    $hashLines = @(& wsl.exe -d Ubuntu --cd $selected --exec sha256sum -- g16 pka-bde-reference.json)
+    $installed = $LASTEXITCODE -eq 0 -and $hashLines.Count -eq 2 -and
+        $hashLines[0].StartsWith('55b3612cee49b38ffe882a341b2ec2cb3201e37271b2df9b7f6baed428e24975 ') -and
+        $hashLines[1].StartsWith('f05cef5c477ace525704c69cb68ec2d9b4fb679f55de443aa7a24af0da839076 ')
+}
+if ($installed) {
+    & wsl.exe -d Ubuntu --cd $selected --exec bash ./start.sh
+} else {
+    & wsl.exe -d Ubuntu --cd $selected --exec bash -c "set -euo pipefail; curl -fsSL --retry 3 $bootstrap | bash"
+}
 $lessonStatus = $LASTEXITCODE
 if ($lessonStatus -ne 0) {
     Write-Host ('실습 시작 중 오류가 발생했습니다. 오류 코드: '+$lessonStatus)
