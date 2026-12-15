@@ -2,7 +2,7 @@
 setlocal DisableDelayedExpansion
 where wsl.exe >nul 2>nul
 if errorlevel 1 (echo Ubuntu WSL is required. & pause & exit /b 2)
-curl -fsSL --retry 3 https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/0616491cd5d544b2dbbeeaa02a9d2d9cba387017/start-pka-bde.ps1 -o "%TEMP%\dft-pka-bde.ps1"
+curl -fsSL --retry 3 https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/5c0e49205f92606800492cf33bb3c9f104b29c49/start-pka-bde.ps1 -o "%TEMP%\dft-pka-bde.ps1"
 if errorlevel 1 (echo Could not download the lesson launcher. & pause & exit /b 2)
 if "%~1"=="" goto ASK_FOLDER
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\dft-pka-bde.ps1" -LessonFolder "%~1"
