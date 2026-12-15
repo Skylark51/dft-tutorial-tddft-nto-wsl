@@ -1,11 +1,11 @@
-﻿param([string]$LessonFolder, [switch]$ResolveOnly)
+param([string]$LessonFolder, [switch]$ResolveOnly)
 $ErrorActionPreference = 'Stop'
 $utf8 = [Text.UTF8Encoding]::new($false)
 [Console]::InputEncoding = $utf8
 [Console]::OutputEncoding = $utf8
 $OutputEncoding = $utf8
 $workingFolder = (Get-Location).ProviderPath
-$bootstrap = 'https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/f1e2406c538b23445acdc444bc3b6650a3b8e60e/start-pka-bde.sh'
+$bootstrap = 'https://raw.githubusercontent.com/Skylark51/dft-tutorial-tddft-nto-wsl/de122683fb4e0834c9022397162a813b03ffe7f5/start-pka-bde.sh'
 
 & wsl.exe -d Ubuntu --exec true
 if ($LASTEXITCODE -ne 0) { throw 'Ubuntu WSL을 시작할 수 없습니다.' }
@@ -66,7 +66,7 @@ $installed = $LASTEXITCODE -eq 0
 if ($installed) {
     $hashLines = @(& wsl.exe -d Ubuntu --cd $selected --exec sha256sum -- g16 pka-bde-reference.json)
     $installed = $LASTEXITCODE -eq 0 -and $hashLines.Count -eq 2 -and
-        $hashLines[0].StartsWith('5469cd1bd73ce9194db042d528946bc0fded82222e1cea91c63e69144f2acfae ') -and
+        $hashLines[0].StartsWith('519ac1f96788bc59e80255814290189036685e6438f66ccaaa9d7fef52baaf2a ') -and
         $hashLines[1].StartsWith('ae3692489878b00da331298cdbaf0721f9d493eb2011d9e54e6780ab2bace949 ')
 }
 if ($installed) {
